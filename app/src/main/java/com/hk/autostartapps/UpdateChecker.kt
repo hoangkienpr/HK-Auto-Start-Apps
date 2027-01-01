@@ -17,7 +17,7 @@ import java.util.concurrent.Executors
 
 object UpdateChecker {
     private const val TAG = "UpdateChecker"
-    private const val VERSION_JSON_URL = "https://raw.githubusercontent.com/hoangkienpr/HK-Auto-Start-Apps-release/main/release/version.json"
+    private const val VERSION_JSON_URL = "https://raw.githubusercontent.com/hoangkienpr/HK-Auto-Start-Apps-release/main/version.json"
     private val executor = Executors.newSingleThreadExecutor()
 
     fun checkForUpdate(context: Context, showNoUpdateToast: Boolean = false) {
