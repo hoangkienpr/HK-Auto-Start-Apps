@@ -81,6 +81,9 @@ class MainActivity : AppCompatActivity() {
 
         val ip = getLocalIpAddress()
         tvServerUrl.text = "Điều khiển qua Web: http://$ip:9898"
+
+        // Check for updates automatically on startup
+        UpdateChecker.checkForUpdate(this)
     }
 
     override fun onResume() {

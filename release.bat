@@ -1,8 +1,17 @@
 @echo off
 chcp 65001 > nul
 echo ========================================
-echo BUILD & RELEASE HK-Auto-Start-Apps-release
+echo BUILD & RELEASE HK-AutoStartApps-release
 echo ========================================
+
+set /p vname="Nhap Version Name (vd: 1.0.1): "
+if "%vname%"=="" set vname=1.0.1
+
+set /p vcode="Nhap Version Code (vd: 2): "
+if "%vcode%"=="" set vcode=2
+
+set /p notes="Nhap ghi chu release: "
+if "%notes%"=="" set notes=Cap nhat phien ban moi.
 
 echo Dang build Release APK...
 call gradlew assembleRelease
@@ -14,14 +23,27 @@ if errorlevel 1 (
 )
 
 echo Build thanh cong!
-git add app/build/outputs/apk/release/app-release.apk
-set /p rel_msg="Nhap ghi chu release (Enter de dung mac dinh 'New release APK'): "
-if "%rel_msg%"=="" set rel_msg=New release APK
+if not exist release mkdir release
 
-git commit -m "%rel_msg%"
-git push release-origin HEAD
+set "apk_name=HK-AutoStartApps-v%vname%.apk"
+copy /y "app\build\outputs\apk\release\app-release.apk" "release\%apk_name%"
+
+echo Tao file version.json...
+(
+echo {
+echo   "versionCode": %vcode%,
+echo   "versionName": "%vname%",
+echo   "apkUrl": "https://raw.githubusercontent.com/hoangkienpr/HK-Auto-Start-Apps-release/main/release/%apk_name%",
+echo   "releaseNotes": "%notes%"
+echo }
+) > "release\version.json"
+
+echo Dang push len repo release...
+git add release/
+git commit -m "Release v%vname% (Code %vcode%): %notes%"
+git push release-origin HEAD:main
 
 echo ========================================
-echo RELEASE HOAN TAT!
+echo RELEASE HOAN TAT VA DAY LEN GITHUB THANH CONG!
 echo ========================================
 pause
