@@ -4,9 +4,7 @@ plugins {
 
 android {
     namespace = "com.hk.autostartapps"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "com.hk.autostartapps"
