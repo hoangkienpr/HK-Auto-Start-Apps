@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:padding="24dp"
+    android:descendantFocusability="afterDescendants">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- App Branding / Header (No AppBar) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="HK Auto Start App"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:letterSpacing="0.05" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Khởi động thông minh cho Android &amp; Android TV"
+                android:textSize="13sp"
+                android:textColor="#B0BEC5"
+                android:paddingTop="4dp" />
+
+            <TextView
+                android:id="@+id/tvServerUrl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Web Server: Đang khởi động..."
+                android:textSize="12sp"
+                android:textColor="#03DAC5"
+                android:paddingTop="8dp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Permissions Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_focusable_item"
+            android:padding="16dp"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Trạng Thái Quyền Bắt Buộc"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#BB86FC"
+                android:paddingBottom="12dp" />
+
+            <!-- Overlay -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingBottom="10dp">
+                <TextView
+                    android:id="@+id/tvOverlayStatus"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Hiển thị trên ứng dụng khác: Đang kiểm tra..."
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+                <Button
+                    android:id="@+id/btnOverlay"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:text="Cấp quyền"
+                    android:textSize="12sp"
+                    android:textColor="#FFFFFF"
+                    android:background="@drawable/bg_focusable_button"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <!-- Accessibility -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingBottom="10dp">
+                <TextView
+                    android:id="@+id/tvAccessibilityStatus"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Dịch vụ Trợ năng: Đang kiểm tra..."
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+                <Button
+                    android:id="@+id/btnAccessibility"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:text="Cấp quyền"
+                    android:textSize="12sp"
+                    android:textColor="#FFFFFF"
+                    android:background="@drawable/bg_focusable_button"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <!-- Battery -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:id="@+id/tvBatteryStatus"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Tối ưu hóa pin: Đang kiểm tra..."
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+                <Button
+                    android:id="@+id/btnBattery"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:text="Cấp quyền"
+                    android:textSize="12sp"
+                    android:textColor="#FFFFFF"
+                    android:background="@drawable/bg_focusable_button"
+                    android:focusable="true" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Triggers Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_focusable_item"
+            android:padding="16dp"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Sự Kiện Kích Hoạt"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#BB86FC"
+                android:paddingBottom="12dp" />
+
+            <Switch
+                android:id="@+id/switchBoot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tự chạy khi khởi động máy (Boot)"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:paddingBottom="12dp"
+                android:focusable="true" />
+
+            <Switch
+                android:id="@+id/switchScreenOn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tự chạy khi bật sáng màn hình"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:paddingBottom="12dp"
+                android:focusable="true" />
+
+            <Switch
+                android:id="@+id/switchUserPresent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tự chạy khi mở khóa màn hình"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:focusable="true" />
+        </LinearLayout>
+
+        <!-- Advanced Settings Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_focusable_item"
+            android:padding="16dp"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tùy Chọn Nâng Cao"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#BB86FC"
+                android:paddingBottom="12dp" />
+
+            <Switch
+                android:id="@+id/switchWaitForNetwork"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Chờ có mạng Internet trước khi mở app"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:paddingBottom="12dp"
+                android:focusable="true" />
+
+            <Switch
+                android:id="@+id/switchAutoRetry"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tự động thử lại nếu mở app lỗi"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:focusable="true" />
+        </LinearLayout>
+
+        <!-- Delay Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_focusable_item"
+            android:padding="16dp"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Độ Trễ Khởi Chạy."
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#BB86FC"
+                android:paddingBottom="12dp" />
+
+            <RadioGroup
+                android:id="@+id/radioGroupDelay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/radio0s"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="0 Giây"
+                    android:textColor="#FFFFFF"
+                    android:focusable="true" />
+
+                <RadioButton
+                    android:id="@+id/radio3s"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="3 Giây"
+                    android:textColor="#FFFFFF"
+                    android:focusable="true" />
+
+                <RadioButton
+                    android:id="@+id/radio5s"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="5 Giây"
+                    android:textColor="#FFFFFF"
+                    android:focusable="true" />
+
+                <RadioButton
+                    android:id="@+id/radio10s"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="10 Giây"
+                    android:textColor="#FFFFFF"
+                    android:focusable="true" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <!-- Apps Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_focusable_item"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Chọn Ứng Dụng Tự Động Khởi Chạy"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#BB86FC"
+                android:paddingBottom="12dp" />
+
+            <!-- Selected Apps Horizontal Section -->
+            <TextView
+                android:id="@+id/tvSelectedHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ứng dụng đang chọn (0):"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="#03DAC5"
+                android:paddingBottom="8dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerViewSelectedApps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:focusable="true"
+                android:descendantFocusability="afterDescendants"
+                android:layout_marginBottom="16dp" />
+
+            <EditText
+                android:id="@+id/etSearchApp"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="#2A2A2A"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#B0BEC5"
+                android:hint="Tìm kiếm ứng dụng..."
+                android:textSize="14sp"
+                android:paddingHorizontal="12dp"
+                android:focusable="true"
+                android:layout_marginBottom="12dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerViewApps"
+                android:layout_width="match_parent"
+                android:layout_height="400dp"
+                android:focusable="true"
+                android:descendantFocusability="afterDescendants" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

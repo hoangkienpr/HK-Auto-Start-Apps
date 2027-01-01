@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">HK Auto Start App</string>
+    <string name="accessibility_service_description">Dịch vụ trợ năng của HK Tự Động Mở App giúp tự động khởi chạy các ứng dụng đã chọn khi khởi động máy hoặc bật sáng màn hình.</string>
+</resources>
