@@ -2,6 +2,7 @@ package com.hk.autostartapps
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -35,6 +36,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnOverlay: Button
     private lateinit var btnAccessibility: Button
     private lateinit var btnBattery: Button
+
+    private lateinit var btnFilterAll: Button
+    private lateinit var btnFilterUser: Button
+    private lateinit var btnFilterSystem: Button
+    private lateinit var btnFilterSelected: Button
+    private var currentFilterCategory = "all" // "all", "user", "system", "selected"
 
     private lateinit var switchBoot: Switch
     private lateinit var switchScreenOn: Switch
@@ -177,6 +184,11 @@ class MainActivity : AppCompatActivity() {
         btnAccessibility = findViewById(R.id.btnAccessibility)
         btnBattery = findViewById(R.id.btnBattery)
 
+        btnFilterAll = findViewById(R.id.btnFilterAll)
+        btnFilterUser = findViewById(R.id.btnFilterUser)
+        btnFilterSystem = findViewById(R.id.btnFilterSystem)
+        btnFilterSelected = findViewById(R.id.btnFilterSelected)
+
         switchBoot = findViewById(R.id.switchBoot)
         switchScreenOn = findViewById(R.id.switchScreenOn)
         switchUserPresent = findViewById(R.id.switchUserPresent)
@@ -261,6 +273,27 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        btnFilterAll.setOnClickListener {
+            currentFilterCategory = "all"
+            highlightActiveFilterButton()
+            filterApps(etSearchApp.text.toString())
+        }
+        btnFilterUser.setOnClickListener {
+            currentFilterCategory = "user"
+            highlightActiveFilterButton()
+            filterApps(etSearchApp.text.toString())
+        }
+        btnFilterSystem.setOnClickListener {
+            currentFilterCategory = "system"
+            highlightActiveFilterButton()
+            filterApps(etSearchApp.text.toString())
+        }
+        btnFilterSelected.setOnClickListener {
+            currentFilterCategory = "selected"
+            highlightActiveFilterButton()
+            filterApps(etSearchApp.text.toString())
+        }
+
         switchBoot.setOnCheckedChangeListener { _, isChecked ->
             AppPreferences.setBootEnabled(this, isChecked)
         }
@@ -300,6 +333,16 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun highlightActiveFilterButton() {
+        val activeColor = 0xFF03DAC5.toInt()
+        val defaultColor = 0xFF6200EE.toInt()
+
+        btnFilterAll.setBackgroundColor(if (currentFilterCategory == "all") activeColor else defaultColor)
+        btnFilterUser.setBackgroundColor(if (currentFilterCategory == "user") activeColor else defaultColor)
+        btnFilterSystem.setBackgroundColor(if (currentFilterCategory == "system") activeColor else defaultColor)
+        btnFilterSelected.setBackgroundColor(if (currentFilterCategory == "selected") activeColor else defaultColor)
+    }
+
     private fun updateSelectedAppsView() {
         selectedAppList.clear()
         for (app in appList) {
@@ -315,10 +358,15 @@ class MainActivity : AppCompatActivity() {
         filteredAppList.clear()
         val q = query.lowercase()
 
-        val matchingApps = if (q.isEmpty()) {
-            appList
-        } else {
-            appList.filter { it.appName.lowercase().contains(q) || it.packageName.lowercase().contains(q) }
+        val matchingApps = appList.filter { app ->
+            val matchesQuery = q.isEmpty() || app.appName.lowercase().contains(q) || app.packageName.lowercase().contains(q)
+            val matchesCategory = when (currentFilterCategory) {
+                "user" -> !app.isSystemApp
+                "system" -> app.isSystemApp
+                "selected" -> app.isSelected
+                else -> true
+            }
+            matchesQuery && matchesCategory
         }
 
         val sorted = matchingApps.sortedWith(compareByDescending<AppModel> { it.isSelected }.thenBy { it.appName.lowercase() })
@@ -381,11 +429,13 @@ class MainActivity : AppCompatActivity() {
                 val appName = activityInfo.loadLabel(pm).toString()
                 val icon = activityInfo.loadIcon(pm)
                 val isSelected = selectedPackages.contains(pkgName)
-                appList.add(AppModel(appName, pkgName, icon, isSelected))
+                val isSystemApp = (activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+                appList.add(AppModel(appName, pkgName, icon, isSelected, isSystemApp))
             } catch (_: Exception) {}
         }
 
         updateSelectedAppsView()
         filterApps(etSearchApp.text.toString())
+        highlightActiveFilterButton()
     }
 }

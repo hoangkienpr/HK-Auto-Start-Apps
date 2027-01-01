@@ -72,14 +72,25 @@ object LauncherHelper {
                 val activeInfo = cm.activeNetworkInfo
                 activeInfo != null && activeInfo.isConnected
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             false
         }
     }
 
     private fun executeLaunch(context: Context, packageName: String, autoRetry: Boolean, isRetry: Boolean = false) {
         try {
-            val intent = context.packageManager.getLaunchIntentForPackage(packageName)
+            val customIntentUri = AppPreferences.getAppCustomIntent(context, packageName)
+            val intent = if (customIntentUri.isNotEmpty()) {
+                try {
+                    Intent.parseUri(customIntentUri, Intent.URI_INTENT_SCHEME)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to parse custom intent for $packageName, falling back to default launch intent", e)
+                    context.packageManager.getLaunchIntentForPackage(packageName)
+                }
+            } else {
+                context.packageManager.getLaunchIntentForPackage(packageName)
+            }
+
             if (intent != null) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
                 context.startActivity(intent)

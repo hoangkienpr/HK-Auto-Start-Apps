@@ -6,5 +6,7 @@ data class AppModel(
     val appName: String,
     val packageName: String,
     val icon: Drawable?,
-    var isSelected: Boolean
+    var isSelected: Boolean,
+    val isSystemApp: Boolean,
+    var customIntent: String = ""
 )

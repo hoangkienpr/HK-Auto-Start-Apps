@@ -11,6 +11,7 @@ object AppPreferences {
     private const val KEY_DELAY = "key_delay_seconds"
     private const val KEY_PACKAGES = "key_selected_packages"
     private const val KEY_APP_DELAYS_PREFIX = "key_app_delay_"
+    private const val KEY_APP_INTENT_PREFIX = "key_app_intent_"
     private const val KEY_WAIT_FOR_NETWORK = "key_wait_for_network"
     private const val KEY_AUTO_RETRY = "key_auto_retry"
 
@@ -35,6 +36,9 @@ object AppPreferences {
 
     fun getAppDelay(context: Context, packageName: String): Int = getPrefs(context).getInt("$KEY_APP_DELAYS_PREFIX$packageName", 0)
     fun setAppDelay(context: Context, packageName: String, delay: Int) = getPrefs(context).edit().putInt("$KEY_APP_DELAYS_PREFIX$packageName", delay).apply()
+
+    fun getAppCustomIntent(context: Context, packageName: String): String = getPrefs(context).getString("$KEY_APP_INTENT_PREFIX$packageName", "") ?: ""
+    fun setAppCustomIntent(context: Context, packageName: String, intentUri: String) = getPrefs(context).edit().putString("$KEY_APP_INTENT_PREFIX$packageName", intentUri).apply()
 
     fun isWaitForNetworkEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_WAIT_FOR_NETWORK, true)
     fun setWaitForNetworkEnabled(context: Context, enabled: Boolean) = getPrefs(context).edit().putBoolean(KEY_WAIT_FOR_NETWORK, enabled).apply()

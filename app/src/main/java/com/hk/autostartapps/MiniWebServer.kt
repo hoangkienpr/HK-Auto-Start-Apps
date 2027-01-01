@@ -52,6 +52,7 @@ class MiniWebServer(
         try {
             val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
             val line = reader.readLine() ?: return
+            Log.d("MiniWebServer", "Request line: $line")
             val parts = line.split(" ")
             if (parts.size < 2) {
                 socket.close()
@@ -106,12 +107,21 @@ class MiniWebServer(
                 }
                 sendRedirectResponse(socket, "/")
                 return
+            } else if (path == "/favicon.ico") {
+                sendTextResponse(socket, "")
+                return
             }
 
             val html = buildHtmlPage()
-            val response = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n$html"
+            val responseBytes = html.toByteArray(Charsets.UTF_8)
+            val responseHeader = "HTTP/1.1 200 OK\r\n" +
+                    "Content-Type: text/html; charset=UTF-8\r\n" +
+                    "Content-Length: ${responseBytes.size}\r\n" +
+                    "Connection: close\r\n\r\n"
+
             val output = socket.getOutputStream()
-            output.write(response.toByteArray(Charsets.UTF_8))
+            output.write(responseHeader.toByteArray(Charsets.UTF_8))
+            output.write(responseBytes)
             output.flush()
             socket.close()
         } catch (e: Exception) {
@@ -123,15 +133,22 @@ class MiniWebServer(
     }
 
     private fun sendTextResponse(socket: Socket, text: String) {
-        val response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n$text"
+        val bytes = text.toByteArray(Charsets.UTF_8)
+        val response = "HTTP/1.1 200 OK\r\n" +
+                "Content-Type: text/plain; charset=UTF-8\r\n" +
+                "Content-Length: ${bytes.size}\r\n" +
+                "Connection: close\r\n\r\n"
         val output = socket.getOutputStream()
         output.write(response.toByteArray(Charsets.UTF_8))
+        output.write(bytes)
         output.flush()
         socket.close()
     }
 
     private fun sendRedirectResponse(socket: Socket, location: String) {
-        val response = "HTTP/1.1 303 See Other\r\nLocation: $location\r\n\r\n"
+        val response = "HTTP/1.1 303 See Other\r\n" +
+                "Location: $location\r\n" +
+                "Connection: close\r\n\r\n"
         val output = socket.getOutputStream()
         output.write(response.toByteArray(Charsets.UTF_8))
         output.flush()
@@ -148,19 +165,25 @@ class MiniWebServer(
         var autoRetry = false
         var delay = 0
 
+        val customIntentsMap = mutableMapOf<String, String>()
+
         for (param in params) {
             val kv = param.split("=")
             if (kv.size == 2) {
                 val key = URLDecoder.decode(kv[0], "UTF-8")
                 val value = URLDecoder.decode(kv[1], "UTF-8")
-                when (key) {
-                    "boot" -> boot = value == "true"
-                    "screenOn" -> screenOn = value == "true"
-                    "userPresent" -> userPresent = value == "true"
-                    "waitForNetwork" -> waitForNetwork = value == "true"
-                    "autoRetry" -> autoRetry = value == "true"
-                    "delay" -> delay = value.toIntOrNull() ?: 0
-                    "pkg" -> selectedPkgs.add(value)
+                when {
+                    key == "boot" -> boot = value == "true"
+                    key == "screenOn" -> screenOn = value == "true"
+                    key == "userPresent" -> userPresent = value == "true"
+                    key == "waitForNetwork" -> waitForNetwork = value == "true"
+                    key == "autoRetry" -> autoRetry = value == "true"
+                    key == "delay" -> delay = value.toIntOrNull() ?: 0
+                    key == "pkg" -> selectedPkgs.add(value)
+                    key.startsWith("intent_") -> {
+                        val pkgName = key.substring(7)
+                        customIntentsMap[pkgName] = value
+                    }
                 }
             }
         }
@@ -172,6 +195,16 @@ class MiniWebServer(
         AppPreferences.setAutoRetryEnabled(context, autoRetry)
         AppPreferences.setDelaySeconds(context, delay)
         AppPreferences.setSelectedPackages(context, selectedPkgs)
+
+        // Save custom intents for all installed apps
+        val pm = context.packageManager
+        val intent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
+        val resolveInfos = pm.queryIntentActivities(intent, 0)
+        for (info in resolveInfos) {
+            val pkg = info.activityInfo.packageName
+            val customUri = customIntentsMap[pkg] ?: ""
+            AppPreferences.setAppCustomIntent(context, pkg, customUri)
+        }
     }
 
     private fun buildHtmlPage(): String {
@@ -214,11 +247,21 @@ class MiniWebServer(
             if (pkg == context.packageName) continue
             val name = try { actInfo.loadLabel(pm).toString() } catch (_: Exception) { pkg }
             val checked = if (selectedPkgs.contains(pkg)) "checked" else ""
+            val customIntent = AppPreferences.getAppCustomIntent(context, pkg)
+
+            val defaultLaunchIntent = pm.getLaunchIntentForPackage(pkg)
+            val defaultIntentUri = defaultLaunchIntent?.toUri(Intent.URI_INTENT_SCHEME) ?: "intent:#Intent;package=$pkg;end"
 
             appsHtml.append("""
-                <div class="app-item">
-                    <input type="checkbox" name="pkg" value="$pkg" $checked id="app_$pkg" onchange="autoSave()">
-                    <label for="app_$pkg">$name <span class="pkg-name">($pkg)</span></label>
+                <div class="app-item" style="flex-direction: column; align-items: stretch; border-bottom: 1px solid #2A2A2A; padding: 10px 0;">
+                    <div style="display: flex; align-items: center;">
+                        <input type="checkbox" name="pkg" value="$pkg" $checked id="app_$pkg" onchange="autoSave()" style="transform: scale(1.3); margin-right: 12px;">
+                        <label for="app_$pkg" style="font-weight: bold; font-size: 15px; cursor: pointer;">$name <span class="pkg-name" style="color: #B0BEC5; font-size: 12px;">($pkg)</span></label>
+                    </div>
+                    <div style="display: flex; gap: 6px; margin-top: 8px;">
+                        <input type="text" name="intent_$pkg" value="$customIntent" placeholder="Custom Intent URI (để trống nếu mở bình thường)..." class="search-box" style="margin-bottom: 0; font-size: 12px; padding: 6px 10px; flex: 1;" id="input_$pkg" onchange="autoSave()">
+                        <button type="button" onclick="document.getElementById('input_$pkg').value='$defaultIntentUri'; autoSave();" style="background: #2A2A2A; color: #03DAC5; border: 1px solid #03DAC5; border-radius: 6px; font-size: 11px; padding: 4px 8px; cursor: pointer; white-space: nowrap;">Lấy Intent mẫu</button>
+                    </div>
                 </div>
             """.trimIndent())
         }
@@ -239,8 +282,6 @@ class MiniWebServer(
                     .perm-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #2A2A2A; font-size: 14px; }
                     .perm-btn { background: #03DAC5; color: black; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 13px; white-space: nowrap; margin-left: 8px; }
                     .perm-btn:active { background: #018786; }
-                    .app-item { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #2A2A2A; }
-                    .app-item input { transform: scale(1.3); margin-right: 12px; }
                     .pkg-name { color: #B0BEC5; font-size: 12px; }
                     .search-box { width: 100%; padding: 10px; background: #2A2A2A; border: 1px solid #444; border-radius: 8px; color: white; font-size: 15px; margin-bottom: 12px; box-sizing: border-box; }
                     .sticky-footer { position: fixed; bottom: 0; left: 0; right: 0; background: #1E1E1E; padding: 12px 16px; box-shadow: 0 -4px 10px rgba(0,0,0,0.5); z-index: 1000; text-align: center; color: #03DAC5; font-weight: bold; font-size: 14px; }
@@ -289,7 +330,7 @@ class MiniWebServer(
                         <label><input type="radio" name="delay" value="10" ${if (delay == 10) "checked" else ""} onchange="autoSave()"> 10 Giây</label>
                     </div>
                     <div class="card">
-                        <h3>Chọn Ứng Dụng Tự Động</h3>
+                        <h3>Chọn Ứng Dụng Tự Động &amp; Custom Intent</h3>
                         <input type="text" id="searchBox" class="search-box" placeholder="Tìm kiếm ứng dụng trên web..." onkeyup="filterApps()">
                         <div id="appList">
                             $appsHtml
@@ -307,8 +348,8 @@ class MiniWebServer(
                         for (var i = 0; i < items.length; i++) {
                             var label = items[i].getElementsByTagName('label')[0];
                             if (label) {
-                                var text = label.textContent || label.innerText;
-                                if (text.toLowerCase().indexOf(filter) > -1) {
+                                var testText = label.textContent || label.innerText;
+                                if (testText.toLowerCase().indexOf(filter) > -1) {
                                     items[i].style.display = "";
                                 } else {
                                     items[i].style.display = "none";

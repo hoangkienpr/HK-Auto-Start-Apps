@@ -336,6 +336,63 @@
                 android:descendantFocusability="afterDescendants"
                 android:layout_marginBottom="16dp" />
 
+            <!-- Filter Category Chips / Buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp"
+                android:focusable="true">
+
+                <Button
+                    android:id="@+id/btnFilterAll"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:text="Tất cả"
+                    android:textSize="11sp"
+                    android:textColor="#FFFFFF"
+                    android:background="@drawable/bg_focusable_button"
+                    android:focusable="true"
+                    android:layout_marginEnd="4dp" />
+
+                <Button
+                    android:id="@+id/btnFilterUser"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:text="Cá nhân"
+                    android:textSize="11sp"
+                    android:textColor="#FFFFFF"
+                    android:background="@drawable/bg_focusable_button"
+                    android:focusable="true"
+                    android:layout_marginEnd="4dp" />
+
+                <Button
+                    android:id="@+id/btnFilterSystem"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:text="Hệ thống"
+                    android:textSize="11sp"
+                    android:textColor="#FFFFFF"
+                    android:background="@drawable/bg_focusable_button"
+                    android:focusable="true"
+                    android:layout_marginEnd="4dp" />
+
+                <Button
+                    android:id="@+id/btnFilterSelected"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:text="Đã chọn"
+                    android:textSize="11sp"
+                    android:textColor="#FFFFFF"
+                    android:background="@drawable/bg_focusable_button"
+                    android:focusable="true" />
+            </LinearLayout>
+
             <EditText
                 android:id="@+id/etSearchApp"
                 android:layout_width="match_parent"
