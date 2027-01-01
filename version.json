@@ -1,6 +1,1 @@
-{
-  "versionCode": 4,
-  "versionName": "1.0.3",
-  "apkUrl": "https://github.com/hoangkienpr/HK-Auto-Start-Apps-release/releases/download/v1.0.3/HK-AutoStartApps-v1.0.3.apk",
-  "releaseNotes": "Release version 1.0.3"
-}
+{ "versionCode": 7, "versionName": "1.0.6", "apkUrl": "https://github.com/hoangkienpr/HK-Auto-Start-Apps-release/releases/download/v1.0.6/HK-AutoStartApps-v1.0.6.apk", "releaseNotes": "smart fallback release test success" }
