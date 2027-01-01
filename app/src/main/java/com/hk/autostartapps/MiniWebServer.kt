@@ -98,6 +98,14 @@ class MiniWebServer(
                 }
                 sendRedirectResponse(socket, "/")
                 return
+            } else if (path == "/check_update") {
+                try {
+                    UpdateChecker.checkForUpdate(context, showNoUpdateToast = true)
+                } catch (e: Exception) {
+                    Log.e("MiniWebServer", "Failed to check update", e)
+                }
+                sendRedirectResponse(socket, "/")
+                return
             }
 
             val html = buildHtmlPage()
@@ -257,6 +265,10 @@ class MiniWebServer(
                             <span>Tối ưu hóa pin: $batteryText</span>
                             <a href="/open_battery" class="perm-btn">Mở trên TV</a>
                         </div>
+                    </div>
+                    <div class="card">
+                        <h3>Cập Nhật Ứng Dụng</h3>
+                        <a href="/check_update" class="btn" style="background:#03DAC5; color:black; text-decoration:none; display:block; text-align:center; padding:12px; border-radius:8px; font-weight:bold;">Kiểm tra cập nhật trên TV</a>
                     </div>
                     <div class="card">
                         <h3>Sự Kiện Kích Hoạt</h3>

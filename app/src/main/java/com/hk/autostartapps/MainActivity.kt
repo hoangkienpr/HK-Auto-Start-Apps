@@ -30,6 +30,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvBatteryStatus: TextView
     private lateinit var tvServerUrl: TextView
     private lateinit var tvSelectedHeader: TextView
+    private lateinit var tvAppVersion: TextView
 
     private lateinit var btnOverlay: Button
     private lateinit var btnAccessibility: Button
@@ -170,6 +171,7 @@ class MainActivity : AppCompatActivity() {
         tvBatteryStatus = findViewById(R.id.tvBatteryStatus)
         tvServerUrl = findViewById(R.id.tvServerUrl)
         tvSelectedHeader = findViewById(R.id.tvSelectedHeader)
+        tvAppVersion = findViewById(R.id.tvAppVersion)
 
         btnOverlay = findViewById(R.id.btnOverlay)
         btnAccessibility = findViewById(R.id.btnAccessibility)
@@ -188,6 +190,21 @@ class MainActivity : AppCompatActivity() {
 
         recyclerViewSelectedApps = findViewById(R.id.recyclerViewSelectedApps)
         recyclerViewSelectedApps.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+
+        // Set App Version text
+        try {
+            val pInfo = packageManager.getPackageInfo(packageName, 0)
+            val vName = pInfo.versionName
+            val vCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                pInfo.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                pInfo.versionCode.toLong()
+            }
+            tvAppVersion.text = "Phiên bản: v$vName ($vCode)"
+        } catch (_: Exception) {
+            tvAppVersion.text = "Phiên bản: v1.0"
+        }
 
         // Load saved preferences into UI
         switchBoot.isChecked = AppPreferences.isBootEnabled(this)

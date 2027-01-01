@@ -45,6 +45,15 @@
                 android:textColor="#03DAC5"
                 android:paddingTop="8dp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvAppVersion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Phiên bản: 1.0"
+                android:textSize="11sp"
+                android:textColor="#90A4AE"
+                android:paddingTop="4dp" />
         </LinearLayout>
 
         <!-- Permissions Card -->
@@ -241,7 +250,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Độ Trễ Khởi Chạy."
+                android:text="Độ Trễ Khởi Chạy (Tránh nghẽn hệ thống)"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="#BB86FC"
