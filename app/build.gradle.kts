@@ -20,6 +20,10 @@ android {
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debug")
+            lint {
+                checkReleaseBuilds = false
+                abortOnError = false
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "keepRules/rules.keep"

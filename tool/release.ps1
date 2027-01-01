@@ -22,50 +22,22 @@ if ([string]::IsNullOrEmpty($Notes)) {
     $Notes = Read-Host "Nhap ghi chu release"
 }
 
-Write-Host "Dang build Release APK..." -ForegroundColor Yellow
-& .\gradlew.bat assembleRelease
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "[LOI] Build APK that bai!" -ForegroundColor Red
-    exit 1
-}
-
 $apkPath = "app\build\outputs\apk\release\app-release.apk"
 if (-not (Test-Path $apkPath)) {
-    Write-Host "[LOI] Khong tim thay file APK build ra!" -ForegroundColor Red
+    Write-Host "[LOI] Khong tim thay file APK build ra trong app\build\outputs\apk\release\!" -ForegroundColor Red
     exit 1
 }
 
 $tagName = "v$Version"
 $apkTargetName = "HK-AutoStartApps-$tagName.apk"
 
-# Ensure release directory and README exist so release repo is never empty (prevents 404)
+# Ensure release directory exists
 if (-not (Test-Path "release")) {
     New-Item -ItemType Directory -Path "release" | Out-Null
 }
-$readmePath = "release\README.md"
-if (-not (Test-Path $readmePath)) {
-    "# HK AutoStartApps Releases" | Out-File -FilePath $readmePath -Encoding utf8
-}
 
-Write-Host "Dang khoi tao va day commit dau tien len repo release..." -ForegroundColor Yellow
-cd release
-git init
-git remote remove release-origin 2>$null
-git remote add release-origin https://github.com/hoangkienpr/HK-Auto-Start-Apps-release.git
-git checkout -b main 2>$null
-git add README.md
-git commit -m "Initialize release repo" 2>$null
-git push -u release-origin main
-cd ..
-
-Write-Host "Dang tao GitHub Release tren repo HK-Auto-Start-Apps-release..." -ForegroundColor Yellow
-$releaseAsset = "$apkPath#$apkTargetName"
-
-gh release create $tagName $releaseAsset --repo hoangkienpr/HK-Auto-Start-Apps-release --title "$tagName" --notes "$Notes"
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "[LOI] Tao GitHub Release that bai! (Kiem tra lai gh auth)" -ForegroundColor Red
-    exit 1
-}
+$releaseAssetPath = "release\$apkTargetName"
+Copy-Item $apkPath $releaseAssetPath -Force
 
 # Generate version.json
 $jsonContent = @"
@@ -79,10 +51,29 @@ $jsonContent = @"
 
 [IO.File]::WriteAllText("release\version.json", $jsonContent, [Text.UTF8Encoding]::new($false))
 
-Write-Host "Dang push version.json len repo release..." -ForegroundColor Yellow
+Write-Host "Dang xoa tag/release cu tren GitHub neu ton tai..." -ForegroundColor Yellow
+gh release delete $tagName --repo hoangkienpr/HK-Auto-Start-Apps-release --yes 2>$null
+
+Write-Host "Dang tao GitHub Release va upload APK len repo release..." -ForegroundColor Yellow
+$assetArg = "$releaseAssetPath#$apkTargetName"
+
+gh release create $tagName $assetArg --repo hoangkienpr/HK-Auto-Start-Apps-release --title "$tagName" --notes "$Notes" --target main
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[LOI] Tao GitHub Release that bai! (Kiem tra lai gh auth)" -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "Dang push version.json len repo release (Isolated Git)..." -ForegroundColor Yellow
 cd release
-git add version.json
-git commit -m "Update version.json for $tagName"
+if (-not (Test-Path ".git")) {
+    git init 2>$null
+}
+git remote remove release-origin 2>$null
+git remote add release-origin https://github.com/hoangkienpr/HK-Auto-Start-Apps-release.git
+git checkout -b main 2>$null
+git add version.json README.md
+$commitMsg = "Release v{0}: {1}" -f $Version, $Notes
+git commit -m $commitMsg 2>$null
 git push -f release-origin main
 cd ..
 

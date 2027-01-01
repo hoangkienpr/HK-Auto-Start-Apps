@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # HK Auto Start Apps (Android & Android TV)
 
 Ứng dụng Android viết bằng Kotlin được tối ưu hóa đặc biệt cho **Android TV** (hỗ trợ điều khiển D-Pad tuyệt đối) và các thiết bị **Kiosk, Smart Home** yêu cầu tự động khởi động lại ứng dụng khi thiết bị xảy ra các sự kiện hệ thống.
@@ -37,3 +38,25 @@ Bản phát hành chính thức (APK signed) luôn sẵn sàng tại kho lưu tr
 
 - **`push_source.bat`**: Đẩy mã nguồn mới nhất lên repo `HK-Auto-Start-Apps`.
 - **`release.bat`**: Đóng gói Release APK, tự động sinh `version.json` và đẩy bản phát hành lên repo `HK-Auto-Start-Apps-release`.
+=======
+# HK Auto Start Apps - Releases
+
+Kho lưu trữ chính thức chứa các phiên bản phát hành (Signed APK) của ứng dụng **HK Auto Start Apps** (dành cho Android & Android TV).
+
+---
+
+## 📦 Tải xuống phiên bản mới nhất
+
+Bạn có thể tải file APK trực tiếp từ thư mục `release/` này hoặc cập nhật tự động trực tiếp bên trong ứng dụng.
+
+- **Phiên bản hiện tại**: Xem chi tiết trong [`version.json`](./version.json)
+
+---
+
+## 🚀 Tính năng chính
+
+- Tự động khởi động app khi Boot, Screen On, Unlock.
+- Hỗ trợ Android TV & D-Pad navigation hoàn hảo.
+- Tích hợp Mini Web Server điều khiển từ xa qua điện thoại (Cổng 9898).
+- Chờ mạng Internet & Tự động thử lại khi mở app lỗi.
+>>>>>>> e5627d820423cc5d18bf1df1407f65287eb7de95
